@@ -11,6 +11,7 @@ echo "⚙️ Building React application..."
 npm run build
 
 echo "🔄 Restarting backend process in PM2..."
-pm2 restart odoo-backend
+pm2 restart odoo-backend || NODE_ENV=production pm2 start "npx tsx server.ts" --name "odoo-backend"
+pm2 save
 
 echo "✅ Update complete!"
