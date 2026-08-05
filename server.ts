@@ -121,11 +121,27 @@ async function startServer() {
     }
   });
 
-  // Endpoint para estirar los agentes de venta (etiqueta 81)
+  // Endpoint para estirar los agentes de venta (etiqueta 117 y dinámicas)
   app.get('/api/odoo/agentes', async (req: Request, res: Response) => {
     try {
-      const domain = [['category_id', 'in', [81]]];
-      const records = await execute('res.partner', 'search_read', [domain], { fields: ['id', 'name', 'display_name'] });
+      // Buscar etiquetas configuradas en Odoo (incluyendo la 117) y dinámicas por nombre
+      const categories = await execute('res.partner.category', 'search_read', [
+        ['|', '|', '|', '|',
+          ['id', '=', 117],
+          ['name', 'ilike', 'Agente'],
+          ['name', 'ilike', 'Vendedor'],
+          ['name', 'ilike', 'Call Center'],
+          ['name', 'ilike', 'Ventas']
+        ]
+      ], { fields: ['id', 'name'] });
+
+      let categoryIds = (categories || []).map((c: any) => c.id);
+      if (!categoryIds.includes(117)) {
+        categoryIds.push(117);
+      }
+
+      const domain = [['category_id', 'in', categoryIds]];
+      const records = await execute('res.partner', 'search_read', [domain], { fields: ['id', 'name', 'display_name'], order: 'name asc' });
       res.json({ opciones: records.map((r: any) => ({ id: r.id, nombre: r.name || r.display_name || 'Sin nombre' })) });
     } catch (error: any) {
       console.error("Error agentes:", error);
