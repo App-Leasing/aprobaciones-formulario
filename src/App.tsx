@@ -51,10 +51,6 @@ export default function App() {
     colores: [] as OdooOpcion[],
     operador: [] as OdooOpcion[]
   });
-
-  const [modeloFieldMap, setmodeloFieldMap] = useState("");
-  const [colorFieldMap, setColorFieldMap] = useState("");
-
   const [optionsLoading, setOptionsLoading] = useState(true);
 
   const [files, setFiles] = useState<{
@@ -79,27 +75,19 @@ export default function App() {
   const cargarOpcionesIniciales = async () => {
     setOptionsLoading(true);
     try {
-      await Promise.all([
-        fetch("/api/odoo/opciones?campo=x_studio_tipo_de_cliente").then(r => r.json()),
-        fetch("/api/odoo/opciones?campo=x_studio_forma_de_pago").then(r => r.json()),
-        fetch("/api/odoo/opciones?campo=x_studio_sucursale_de_venta_1").then(r => r.json()),
-        fetch("/api/odoo/agentes").then(r => r.json()),
-        fetch("/api/odoo/geografia/res.country.state").then(r => r.json()),
-        fetch("/api/odoo/opciones?campo=x_studio_pack_de_leasing").then(r => r.json()),
-        fetch("/api/odoo/opciones?campo=x_studio_operador_de_lina").then(r => r.json())
-      ])
-        .then(([tipoC, formaP, suc, agentes, est, pack, oper]) => {
-          setOptions(prev => ({
-            ...prev,
-            tipoCliente: tipoC.opciones || [],
-            formaPago: formaP.opciones || [],
-            sucursal: suc.opciones || [],
-            agentes: agentes.opciones || [],
-            estados: (est.opciones || []).filter((o: OdooOpcion) => o.nombre.trim() !== "Central"),
-            packLeasing: pack.opciones || [],
-            operador: oper.opciones || []
-          }));
-        });
+      const res = await fetch("/api/catalogos/inicio");
+      if (!res.ok) throw new Error("Error al consultar catálogos iniciales");
+      const data = await res.json();
+      setOptions(prev => ({
+        ...prev,
+        tipoCliente: data.tiposCliente || [],
+        formaPago: data.formasPago || [],
+        sucursal: data.sucursales || [],
+        agentes: data.agentes || [],
+        estados: data.departamentos || [],
+        packLeasing: data.packsLeasing || [],
+        operador: data.operadores || []
+      }));
     } catch (e) {
       console.error("Error al cargar opciones iniciales:", e);
     } finally {
@@ -111,84 +99,60 @@ export default function App() {
     if (!formData.estadoId) return;
     setOptions(prev => ({ ...prev, distritos: [], localidades: [], barrios: [] }));
     setFormData(prev => ({ ...prev, distritoId: "", localidadId: "", barrioId: "" }));
-    fetch(`/api/odoo/geografia/res.district?filtro_campo=state_id&filtro_valor=${formData.estadoId}`)
+    fetch(`/api/geografia/distritos?departamentoId=${formData.estadoId}`)
       .then(r => r.json())
-      .then(data => setOptions(prev => ({ ...prev, distritos: data.opciones || [] })));
+      .then(data => setOptions(prev => ({ ...prev, distritos: data.opciones || [] })))
+      .catch(err => console.error("Error distritos:", err));
   }, [formData.estadoId]);
 
   useEffect(() => {
     if (!formData.distritoId) return;
     setOptions(prev => ({ ...prev, localidades: [], barrios: [] }));
     setFormData(prev => ({ ...prev, localidadId: "", barrioId: "" }));
-    fetch(`/api/odoo/geografia/res.location?filtro_campo=district_id&filtro_valor=${formData.distritoId}`)
+    fetch(`/api/geografia/ciudades?distritoId=${formData.distritoId}`)
       .then(r => r.json())
-      .then(data => setOptions(prev => ({ ...prev, localidades: data.opciones || [] })));
+      .then(data => setOptions(prev => ({ ...prev, localidades: data.opciones || [] })))
+      .catch(err => console.error("Error ciudades:", err));
   }, [formData.distritoId]);
 
   useEffect(() => {
     if (!formData.localidadId) return;
     setOptions(prev => ({ ...prev, barrios: [] }));
     setFormData(prev => ({ ...prev, barrioId: "" }));
-    fetch(`/api/odoo/geografia/res.neighborhood?filtro_campo=location_id&filtro_valor=${formData.localidadId}`)
+    fetch(`/api/geografia/barrios?ciudadId=${formData.localidadId}`)
       .then(r => r.json())
-      .then(data => setOptions(prev => ({ ...prev, barrios: data.opciones || [] })));
+      .then(data => setOptions(prev => ({ ...prev, barrios: data.opciones || [] })))
+      .catch(err => console.error("Error barrios:", err));
   }, [formData.localidadId]);
 
-  // Lógica Árbol Leasing (Pack -> Modelo)
+  // Lógica Árbol Leasing (Pack -> Modelo) - Endpoints limpios sin x_studio_*
   useEffect(() => {
     setOptions(prev => ({ ...prev, modelos: [], colores: [] }));
     setFormData(prev => ({ ...prev, modelo: "", color: "" }));
-    setmodeloFieldMap("");
 
-    const pack = options.packLeasing.find((p: any) => p.id === formData.packLeasing)?.nombre || "";
+    if (!formData.packLeasing) return;
+    const packObj = options.packLeasing.find((p: any) => String(p.id) === String(formData.packLeasing));
+    const packNombre = packObj?.nombre || "";
 
-    if (pack.includes("1")) {
-      setmodeloFieldMap("x_studio_telefonos_pack_1");
-      fetch(`/api/odoo/opciones?campo=x_studio_telefonos_pack_1`).then(r => r.json())
-        .then(data => setOptions(prev => ({ ...prev, modelos: data.opciones || [] })));
-    } else if (pack.includes("2 Pro")) {
-      setOptions(prev => ({ ...prev, modelos: [{ id: "p1_pro", nombre: "P1 Pro" }] }));
-    } else if (pack.includes("2")) {
-      setmodeloFieldMap("x_studio_telefonos_pack_2");
-      fetch(`/api/odoo/opciones?campo=x_studio_telefonos_pack_2`).then(r => r.json())
-        .then(data => setOptions(prev => ({ ...prev, modelos: data.opciones || [] })));
-    } else if (pack.includes("3")) {
-      setmodeloFieldMap("x_studio_telefonos_pack_3");
-      fetch(`/api/odoo/opciones?campo=x_studio_telefonos_pack_3`).then(r => r.json())
-        .then(data => setOptions(prev => ({ ...prev, modelos: data.opciones || [] })));
-    } else if (pack.toLowerCase().includes("tablet")) {
-      setOptions(prev => ({ ...prev, modelos: [{ id: "ot6_kids", nombre: "OT6 Kids" }] }));
-    }
+    fetch(`/api/leasing/modelos?packId=${encodeURIComponent(formData.packLeasing)}&packNombre=${encodeURIComponent(packNombre)}`)
+      .then(r => r.json())
+      .then(data => setOptions(prev => ({ ...prev, modelos: data.opciones || [] })))
+      .catch(err => console.error("Error modelos:", err));
   }, [formData.packLeasing, options.packLeasing]);
 
-  // Lógica Árbol Leasing (Modelo -> Color)
+  // Lógica Árbol Leasing (Modelo -> Color) - Endpoints limpios sin x_studio_*
   useEffect(() => {
     setOptions(prev => ({ ...prev, colores: [] }));
     setFormData(prev => ({ ...prev, color: "" }));
-    setColorFieldMap("");
 
-    const mod = options.modelos.find((t: any) => t.id === formData.modelo)?.nombre || formData.modelo;
-    if (!mod) return;
+    if (!formData.modelo) return;
+    const modObj = options.modelos.find((t: any) => String(t.id) === String(formData.modelo));
+    const modNombre = modObj?.nombre || formData.modelo;
 
-    let field = "";
-    if (mod.includes("C3")) field = "x_studio_color_del_telefono";
-    else if (mod.includes("C61")) field = "x_studio_selection_field_97d_1jeshelms";
-    else if (mod.includes("C60")) field = "x_studio_color_c60";
-    else if (mod.includes("C65")) field = "x_studio_color_c65";
-    else if (mod.includes("C26")) field = "x_studio_color_c26";
-    else if (mod.includes("G5")) field = "x_studio_color_g5";
-    else if (mod.includes("P1 Pro")) field = "x_studio_color_p1_pro";
-    else if (mod.includes("WP100")) field = "x_studio_color_wp100_titan";
-    else if (mod.includes("WP300")) field = "x_studio_color_wp300";
-    else if (mod.includes("WP55")) field = "x_studio_color_wp55_ultra";
-    else if (mod.includes("P1")) field = "x_studio_color_p1";
-    else if (mod.includes("OT6")) field = "x_studio_color_de_g5_1";
-
-    if (field) {
-      setColorFieldMap(field);
-      fetch(`/api/odoo/opciones?campo=${field}`).then(r => r.json())
-        .then(data => setOptions(prev => ({ ...prev, colores: data.opciones || [] })));
-    }
+    fetch(`/api/leasing/colores?modelo=${encodeURIComponent(modNombre)}`)
+      .then(r => r.json())
+      .then(data => setOptions(prev => ({ ...prev, colores: data.opciones || [] })))
+      .catch(err => console.error("Error colores:", err));
   }, [formData.modelo, options.modelos]);
 
   const toBase64 = (file: File): Promise<string> => new Promise((resolve, reject) => {
@@ -256,6 +220,10 @@ export default function App() {
     setLoading(true);
 
     try {
+      const packObj = options.packLeasing.find((p: any) => String(p.id) === String(formData.packLeasing));
+      const modelObj = options.modelos.find((m: any) => String(m.id) === String(formData.modelo));
+      const colorObj = options.colores.find((c: any) => String(c.id) === String(formData.color));
+
       const payload = {
         clienteNombre: formData.clienteNombre,
         correoCliente: formData.correoCliente,
@@ -272,18 +240,19 @@ export default function App() {
         localidadId: formData.localidadId || null,
         barrioId: formData.barrioId || null,
         packLeasing: formData.packLeasing || false,
-        modeloField: modeloFieldMap,
-        modeloValue: formData.modelo || false,
-        colorField: colorFieldMap,
-        colorValue: formData.color || false,
+        packLeasingNombre: packObj?.nombre || "",
+        modelo: formData.modelo || false,
+        modeloNombre: modelObj?.nombre || "",
+        color: formData.color || false,
+        colorNombre: colorObj?.nombre || "",
         operador: formData.operador || false,
         cuentaCatastral: showCuentaCatastral ? (formData.cuentaCatastral || false) : false,
         filesIngresos: files.ingresos.map(f => ({ base64: f.base64, name: f.name })),
         canalVerificacion: formData.canalVerificacion,
       };
 
-      // 1. Enviar a Odoo (backend local)
-      const response = await fetch("/api/leasing", {
+      // 1. Enviar al endpoint seguro
+      const response = await fetch("/api/solicitudes", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
@@ -291,7 +260,7 @@ export default function App() {
 
       if (!response.ok) {
         const errJson = await response.json();
-        throw new Error(errJson.error || "Error en el servidor de Odoo");
+        throw new Error(errJson.error || "Error al procesar la solicitud en el servidor");
       }
 
       const responseData = await response.json();
@@ -323,7 +292,7 @@ export default function App() {
         </div>
         <div className="hidden md:flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-full text-xs text-slate-600 font-semibold">
           <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
-          Odoo 18 Listo
+          Conexión Segura
         </div>
       </nav>
 
