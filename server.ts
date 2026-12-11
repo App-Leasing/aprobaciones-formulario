@@ -530,6 +530,7 @@ async function startServer() {
         x_studio_localidad: body.localidadId ? parseInt(body.localidadId, 10) : false,
         x_studio_barrio_real: body.barrioId ? parseInt(body.barrioId, 10) : false,
         x_studio_agente_de_venta: body.agenteId ? parseInt(body.agenteId, 10) : false,
+        x_studio_vendedor: body.agenteNombre || false,
         x_studio_justificativo_de_ingreso: body.filesIngresos && body.filesIngresos.length > 0 ? cleanBase64(body.filesIngresos[0].base64) : false,
         x_studio_justificativo_de_ingreso_filename: body.filesIngresos && body.filesIngresos.length > 0 ? body.filesIngresos[0].name : false,
       };

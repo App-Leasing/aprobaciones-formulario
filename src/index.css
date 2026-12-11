@@ -1,5 +1,912 @@
 @import "tailwindcss";
 
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --brand-orange: #FF5E2B;
+  --brand-orange-hover: #E94D1B;
+  --accent-ink: #B83B13;
+  --action-bg: #C64216;
+  --action-hover: #AA350F;
+  --action-ink: #FFFFFF;
+  --ink: #171717;
+  --ink-soft: #555555;
+  --muted: #666666;
+  --ink-faint: #6B6B6B;
+  --canvas: #F7F7F7;
+  --surface: #FFFFFF;
+  --surface-subtle: #FAFAFA;
+  --surface-elevated: #FFFFFF;
+  --border: #E1E1E1;
+  --error: #B30411;
+  --success: #68A56D;
+  --positive-ink: #166534;
+  --overlay-surface: rgba(255, 255, 255, 0.82);
+  --shadow: rgba(0, 0, 0, 0.12);
+
+  /* Estados semánticos */
+  --status-ok-ink: #4E8052;
+  --status-ok-bg: #EDF6EE;
+  --status-err-ink: #B94D45;
+  --status-err-bg: #FCEBEA;
+  --status-pending-ink: #A97427;
+  --status-pending-bg: #FFF4DF;
+  --status-disabled-ink: #777777;
+  --status-disabled-bg: #EEEEEE;
+  --notice-err-ink: #A43E20;
+  --notice-err-border: #F0C5B7;
+  --notice-err-bg: #FFF5F1;
+  --notice-ok-ink: var(--positive-ink);
+  --notice-ok-border: rgba(22, 101, 52, 0.25);
+  --notice-ok-bg: rgba(22, 101, 52, 0.07);
+
+  /* Superficies y sombras derivadas */
+  --icon-box-bg: color-mix(in srgb, var(--brand-orange) 10%, var(--surface));
+  --focus-halo: rgba(255, 94, 43, 0.12);
+  --canvas-halo: rgba(255, 94, 43, 0.07);
+  --shadow-card: 0 12px 36px -8px rgba(0, 0, 0, 0.10);
+  --shadow-float: 0 12px 26px -14px var(--shadow);
+  --shadow-action: 0 14px 30px -14px rgba(255, 94, 43, 0.68);
+  --wordmark-ink: #090909;
+  --wordmark-dot: var(--accent-ink);
+
+  /* Escala tipográfica */
+  --font-size-section-title: 24px;
+  --font-size-description: 15px;
+  --font-size-body: 14px;
+  --font-size-label: 13px;
+  --font-size-caption: 13px;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --brand-orange: #FF7043;
+  --brand-orange-hover: #FF855F;
+  --accent-ink: #FF9B76;
+  --action-bg: #FF865C;
+  --action-hover: #FF9C7A;
+  --action-ink: #241006;
+  --ink: #F2F2F3;
+  --ink-soft: #C7C7CC;
+  --muted: #A5A5AD;
+  --ink-faint: #888991;
+  --canvas: #0E0F11;
+  --surface: #18191D;
+  --surface-subtle: #202126;
+  --surface-elevated: #24252A;
+  --border: #34353B;
+  --error: #FF7B82;
+  --success: #83BD88;
+  --positive-ink: #8ADBA4;
+  --overlay-surface: rgba(24, 25, 29, 0.88);
+  --shadow: rgba(0, 0, 0, 0.42);
+
+  /* Estados semánticos (modo oscuro) */
+  --status-ok-ink: #8ADBA4;
+  --status-ok-bg: rgba(131, 189, 136, 0.14);
+  --status-err-ink: #FF9A9F;
+  --status-err-bg: rgba(255, 123, 130, 0.14);
+  --status-pending-ink: #F3C474;
+  --status-pending-bg: rgba(243, 196, 116, 0.14);
+  --status-disabled-ink: #A5A5AD;
+  --status-disabled-bg: #26272D;
+  --notice-err-ink: #FFB199;
+  --notice-err-border: rgba(255, 123, 130, 0.35);
+  --notice-err-bg: rgba(255, 123, 130, 0.1);
+  --notice-ok-ink: var(--positive-ink);
+  --notice-ok-border: rgba(138, 219, 164, 0.25);
+  --notice-ok-bg: rgba(138, 219, 164, 0.08);
+
+  --icon-box-bg: color-mix(in srgb, var(--brand-orange) 12%, var(--surface));
+  --focus-halo: rgba(255, 155, 118, 0.18);
+  --canvas-halo: rgba(255, 112, 67, 0.09);
+  --shadow-card: 0 12px 36px -8px rgba(0, 0, 0, 0.42);
+  --shadow-float: 0 12px 26px -14px var(--shadow);
+  --shadow-action: 0 14px 30px -14px rgba(255, 134, 92, 0.35);
+  --wordmark-ink: #FFFFFF;
+  --wordmark-dot: var(--brand-orange);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background-color: var(--canvas);
+  color: var(--ink);
+  font-family: "Inter Variable", Inter, Arial, sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  background:
+    radial-gradient(circle at 96% 0%, var(--canvas-halo), transparent 28%),
+    var(--canvas);
+  color: var(--ink);
+  font-family: "Inter Variable", Inter, Arial, sans-serif;
+  font-size: var(--font-size-body);
+  line-height: 1.5;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+/* Skip link accesible */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 12px;
+  z-index: 100;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: var(--action-bg);
+  color: var(--action-ink);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  left: 16px;
+}
+
+/* Foco visible accesible */
+:focus-visible {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: 2px;
+}
+
+/* Wordmark tipográfico Teklease */
+.tk-wordmark {
+  display: inline-flex;
+  align-items: baseline;
+  width: fit-content;
+  margin: 0;
+  color: var(--wordmark-ink);
+  font-family: "Urbanist Variable", Urbanist, sans-serif;
+  font-size: 29px;
+  font-weight: 750;
+  letter-spacing: -1.8px;
+  line-height: 1;
+  text-decoration: none;
+  user-select: none;
+}
+
+.tk-wordmark span {
+  color: var(--wordmark-dot);
+}
+
+/* Header */
+.tk-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  border-bottom: 1px solid var(--border);
+  background: var(--overlay-surface);
+  backdrop-filter: blur(18px);
+}
+
+.tk-header__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  width: min(980px, calc(100% - 32px));
+  min-height: 72px;
+  margin: 0 auto;
+  padding: 12px 0;
+}
+
+.tk-header__brand {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.tk-header__divider {
+  width: 1px;
+  height: 24px;
+  background: var(--border);
+}
+
+.tk-header__area {
+  color: var(--accent-ink);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+/* Contenedor principal */
+.tk-main {
+  width: min(980px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 32px 0 80px;
+}
+
+/* Hero / Cabecera de página */
+.tk-hero {
+  margin-bottom: 28px;
+}
+
+.tk-brand-marker {
+  width: 42px;
+  height: 5px;
+  margin-bottom: 16px;
+  border-radius: 999px;
+  background: var(--brand-orange);
+}
+
+.tk-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 10px;
+  color: var(--accent-ink);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.tk-eyebrow::before {
+  content: "";
+  width: 26px;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--brand-orange);
+  flex-shrink: 0;
+}
+
+.tk-hero__title {
+  margin: 0;
+  color: var(--ink);
+  font-family: "Urbanist Variable", Urbanist, sans-serif;
+  font-size: clamp(30px, 4.2vw, 42px);
+  font-weight: 630;
+  letter-spacing: -0.045em;
+  line-height: 1.05;
+}
+
+.tk-hero__desc {
+  max-width: 640px;
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: var(--font-size-description);
+  line-height: 1.6;
+}
+
+.tk-steps-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.tk-step-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.tk-step-chip__num {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--icon-box-bg);
+  color: var(--accent-ink);
+  font-family: "Urbanist Variable", Urbanist, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* Badges de estado */
+.tk-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.tk-badge--ok {
+  color: var(--status-ok-ink);
+  background: var(--status-ok-bg);
+}
+
+.tk-badge--pending {
+  color: var(--status-pending-ink);
+  background: var(--status-pending-bg);
+}
+
+.tk-badge--error {
+  color: var(--status-err-ink);
+  background: var(--status-err-bg);
+}
+
+/* Stack de paneles */
+.tk-form {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.tk-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  padding: 28px;
+  box-shadow: var(--shadow-card);
+}
+
+.tk-panel__header {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding-bottom: 20px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.tk-icon-box {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: var(--icon-box-bg);
+  color: var(--accent-ink);
+}
+
+.tk-panel__kicker {
+  display: block;
+  margin: 0 0 2px;
+  color: var(--accent-ink);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.tk-panel__title {
+  margin: 0;
+  color: var(--ink);
+  font-family: "Urbanist Variable", Urbanist, sans-serif;
+  font-size: var(--font-size-section-title);
+  font-weight: 660;
+  letter-spacing: -0.032em;
+  line-height: 1.2;
+}
+
+.tk-panel__desc {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: var(--font-size-body);
+}
+
+/* Grilla de campos */
+.tk-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.tk-col-full {
+  grid-column: 1 / -1;
+}
+
+.tk-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.tk-label {
+  color: var(--ink-soft);
+  font-size: var(--font-size-label);
+  font-weight: 600;
+}
+
+.tk-required {
+  color: var(--accent-ink);
+}
+
+.tk-hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--font-size-caption);
+}
+
+.tk-field-error {
+  margin: 0;
+  color: var(--error);
+  font-size: var(--font-size-caption);
+  font-weight: 600;
+}
+
+.tk-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.tk-input-icon {
+  position: absolute;
+  left: 14px;
+  color: var(--muted);
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+}
+
+.tk-input,
+.tk-select {
+  width: 100%;
+  min-width: 0;
+  height: 48px;
+  padding: 0 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--font-size-body);
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.tk-input--with-icon {
+  padding-left: 44px;
+}
+
+.tk-select {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  background-image: none;
+  padding: 12px 40px 12px 16px;
+  line-height: 22px;
+  cursor: pointer;
+}
+
+.tk-select::-ms-expand {
+  display: none;
+}
+
+.tk-select-chevron {
+  position: absolute;
+  right: 14px;
+  color: var(--muted);
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+}
+
+.tk-input::placeholder {
+  color: var(--ink-faint);
+}
+
+.tk-input:hover:not(:disabled),
+.tk-select:hover:not(:disabled) {
+  border-color: var(--ink-faint);
+}
+
+.tk-input:focus,
+.tk-select:focus {
+  outline: none;
+  border-color: var(--accent-ink);
+  box-shadow: 0 0 0 3px var(--focus-halo);
+}
+
+.tk-input[aria-invalid="true"],
+.tk-select[aria-invalid="true"] {
+  border-color: var(--error);
+}
+
+.tk-input:disabled,
+.tk-select:disabled {
+  background: var(--surface-subtle);
+  color: var(--status-disabled-ink);
+  cursor: not-allowed;
+  opacity: 0.8;
+}
+
+/* Radio tarjetas para canal de verificación */
+.tk-radio-group {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.tk-radio-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--font-size-body);
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.tk-radio-card:hover {
+  background: var(--surface-subtle);
+}
+
+.tk-radio-card--active {
+  border-color: var(--accent-ink);
+  background: var(--icon-box-bg);
+}
+
+.tk-radio-card:has(input:focus-visible) {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: 2px;
+}
+
+.tk-radio-dot {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--border);
+  border-radius: 50%;
+  flex-shrink: 0;
+  transition: border-color 160ms ease;
+}
+
+.tk-radio-card--active .tk-radio-dot {
+  border-color: var(--accent-ink);
+}
+
+.tk-radio-dot::after {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent-ink);
+  transform: scale(0);
+  transition: transform 150ms ease;
+}
+
+.tk-radio-card--active .tk-radio-dot::after {
+  transform: scale(1);
+}
+
+/* Sub-bloque geografía */
+.tk-geo-box {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface-subtle);
+}
+
+/* Dropzone de archivos */
+.tk-dropzone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 140px;
+  padding: 24px;
+  border: 1.5px dashed var(--border);
+  border-radius: 14px;
+  background: var(--surface-subtle);
+  text-align: center;
+  cursor: pointer;
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease;
+}
+
+.tk-dropzone:hover {
+  border-color: var(--accent-ink);
+  background: var(--icon-box-bg);
+}
+
+.tk-dropzone--has-files {
+  border-color: var(--accent-ink);
+}
+
+.tk-dropzone input[type="file"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.tk-dropzone:has(input:focus-visible) {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: 2px;
+}
+
+.tk-file-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.tk-file-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  padding: 8px 8px 8px 16px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--surface);
+}
+
+.tk-file-item__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink);
+  font-size: var(--font-size-body);
+  font-weight: 500;
+}
+
+.tk-file-remove {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.tk-file-remove:hover {
+  background: var(--status-err-bg);
+  color: var(--error);
+}
+
+/* Avisos (Error / Éxito) */
+.tk-notice {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 11px;
+  border: 1px solid transparent;
+  font-size: var(--font-size-body);
+  font-weight: 500;
+}
+
+.tk-notice__body {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.tk-notice--error {
+  color: var(--notice-err-ink);
+  background: var(--notice-err-bg);
+  border-color: var(--notice-err-border);
+}
+
+.tk-notice--catalog {
+  margin-bottom: 24px;
+  align-items: center;
+}
+
+.tk-btn-retry {
+  min-height: 44px;
+  flex-shrink: 0;
+}
+
+.tk-notice--success {
+  color: var(--notice-ok-ink);
+  background: var(--notice-ok-bg);
+  border-color: var(--notice-ok-border);
+}
+
+/* Botones */
+.tk-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  height: 48px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--action-bg);
+  color: var(--action-ink);
+  font-size: var(--font-size-body);
+  font-weight: 700;
+  box-shadow: var(--shadow-action);
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    transform 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.tk-btn-primary:hover:not(:disabled) {
+  background: var(--action-hover);
+  transform: translateY(-2px);
+}
+
+.tk-btn-primary:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.tk-btn-primary:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.tk-btn-primary--busy:disabled {
+  cursor: wait;
+}
+
+.tk-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 20px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--font-size-body);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.tk-btn-secondary:hover:not(:disabled) {
+  background: var(--surface-subtle);
+}
+
+.tk-actions-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tk-spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: tk-spin 700ms linear infinite;
+}
+
+@keyframes tk-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Pantalla de éxito */
+.tk-success-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 48px 28px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  box-shadow: var(--shadow-card);
+}
+
+.tk-success-icon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 20px;
+  border-radius: 50%;
+  background: var(--status-ok-bg);
+  color: var(--status-ok-ink);
+}
+
+.tk-success-card h2 {
+  margin: 0;
+  color: var(--ink);
+  font-family: "Urbanist Variable", Urbanist, sans-serif;
+  font-size: 30px;
+  font-weight: 660;
+  letter-spacing: -0.032em;
+}
+
+.tk-success-card p {
+  max-width: 480px;
+  margin: 12px 0 28px;
+  color: var(--muted);
+  font-size: var(--font-size-description);
+  line-height: 1.6;
+}
+
+/* Botón flotante de tema claro/oscuro */
+.tk-theme-toggle {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface-elevated);
+  color: var(--ink);
+  box-shadow: var(--shadow-float);
+  cursor: pointer;
+  transition: transform 160ms ease, background-color 160ms ease;
+}
+
+.tk-theme-toggle:hover {
+  transform: translateY(-2px);
+}
+
+/* Pie de página */
+.tk-footer {
+  width: min(980px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 24px 0 40px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 16px;
+  color: var(--ink-faint);
+  font-size: var(--font-size-caption);
+}
+
 /* Normalize date inputs on iOS Safari */
 input[type="date"] {
   -webkit-appearance: none;
@@ -12,4 +919,61 @@ input[type="date"]::-webkit-date-and-time-value {
   min-height: 1.5em;
   margin: 0;
   padding: 0;
+}
+
+/* Responsive: tablet <= 1100px y móvil <= 700px */
+@media (max-width: 700px) {
+  .tk-main {
+    width: calc(100% - 24px);
+    padding: 20px 0 84px;
+  }
+
+  .tk-header__inner,
+  .tk-footer {
+    width: calc(100% - 24px);
+  }
+
+  .tk-header__divider,
+  .tk-header__area {
+    display: none;
+  }
+
+  .tk-form {
+    gap: 16px;
+  }
+
+  .tk-panel {
+    padding: 20px;
+  }
+
+  .tk-panel__header {
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+  }
+
+  .tk-grid,
+  .tk-geo-box,
+  .tk-radio-group {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .tk-geo-box {
+    padding: 16px;
+  }
+
+  /* Previene zoom automático en iOS Safari */
+  .tk-input,
+  .tk-select {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }
